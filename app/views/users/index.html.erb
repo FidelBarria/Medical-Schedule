@@ -1,0 +1,42 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Gerenciar Usuários</h1>
+    <p class="text-muted mb-0">Administradores podem alterar a role de pacientes, médicos e outros usuários.</p>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>E-mail</th>
+            <th>Role atual</th>
+            <th style="width: 260px;">Alterar role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td><%= user.email %></td>
+              <td>
+                <span class="badge text-bg-secondary"><%= user.role.humanize %></span>
+              </td>
+              <td>
+                <% if user == current_user %>
+                  <span class="text-muted small">Sua própria role não pode ser alterada aqui.</span>
+                <% else %>
+                  <%= form_with model: user, url: user_path(user), method: :patch, class: "d-flex gap-2" do |form| %>
+                    <%= form.select :role, User.roles.keys.map { |role| [role.humanize, role] }, {}, class: "form-select form-select-sm" %>
+                    <%= form.submit "Salvar", class: "btn btn-sm btn-primary" %>
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

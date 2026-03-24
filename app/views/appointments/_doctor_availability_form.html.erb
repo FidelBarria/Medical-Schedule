@@ -1,0 +1,16 @@
+<%= form_with(model: doctor_availability, url: doctor_availabilities_path, class: "row g-3") do |form| %>
+  <div class="col-md-6">
+    <%= form.label :available_on, "Dia disponível", class: "form-label" %>
+    <%= form.date_field :available_on, class: "form-control" %>
+  </div>
+
+  <div class="col-md-6">
+    <%= form.label :start_time, "Horário", class: "form-label" %>
+    <%= form.time_field :start_time, class: "form-control" %>
+  </div>
+
+  <div class="col-12 d-flex gap-2">
+    <%= form.submit "Salvar disponibilidade", class: "btn btn-primary" %>
+    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+  </div>
+<% end %>

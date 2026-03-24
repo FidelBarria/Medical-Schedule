@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+patient_one:
+  email: patient1@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  role: patient
+
+patient_two:
+  email: patient2@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  role: patient
+
+doctor_one:
+  email: doctor1@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  role: doctor
+
+admin_one:
+  email: admin1@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  role: admin

@@ -1,0 +1,376 @@
+<div
+  data-controller="booking-modal appointment-selection"
+  data-booking-modal-slots-value="<%= json_escape(@calendar_bookable_slots.map { |slot|
+    {
+      id: slot.id,
+      date: slot.available_on.iso8601,
+      date_label: l(slot.available_on),
+      doctor_id: slot.doctor_id,
+      doctor_email: slot.doctor.email,
+      time: slot.start_time.strftime('%H:%M')
+    }
+  }.to_json) %>"
+  data-booking-modal-templates-value="<%= json_escape(@anamnesis_templates_by_doctor.to_json) %>"
+  <% if @open_modal_date.present? %>
+    data-booking-modal-open-date-value="<%= @open_modal_date %>"
+  <% end %>
+>
+<% if @open_modal == "newAvailabilityModal" %>
+  <div data-controller="modal" data-modal-id-value="newAvailabilityModal"></div>
+<% end %>
+
+<div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 mb-1">Agenda de Consultas</h1>
+    <p class="text-muted mb-0">Pacientes reservam apenas horários livres e médicos definem a própria disponibilidade sem sair desta tela.</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <%= link_to appointments_path(month: (@month - 1.month).strftime("%Y-%m")), class: "btn btn-outline-secondary" do %>
+      &larr; M&ecirc;s anterior
+    <% end %>
+
+    <%= link_to appointments_path(month: Date.current.strftime("%Y-%m")), class: "btn btn-dark" do %>
+      M&ecirc;s atual
+    <% end %>
+
+    <%= link_to appointments_path(month: (@month + 1.month).strftime("%Y-%m")), class: "btn btn-outline-secondary" do %>
+      Pr&oacute;ximo m&ecirc;s &rarr;
+    <% end %>
+
+    <% if current_user.doctor? %>
+      <%= link_to appointments_path(month: @month.strftime("%Y-%m"), open_modal: "newAvailabilityModal"), class: "btn btn-primary" do %>
+        Novo hor&aacute;rio
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="appointments-calendar-shell">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0"><%= l(@month, format: "%B de %Y").capitalize %></h2>
+            <span class="badge text-bg-primary"><%= @appointments.count %> consulta(s)</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0 appointments-calendar">
+              <thead class="table-light">
+                <tr>
+                  <% %w[Dom Seg Ter Qua Qui Sex Sab].each do |day_name| %>
+                    <th class="text-center"><%= day_name %></th>
+                  <% end %>
+                </tr>
+              </thead>
+              <tbody>
+                <% @calendar_days.each_slice(7) do |week| %>
+                  <tr>
+                <% week.each do |day| %>
+                  <% appointments = @appointments_by_date.fetch(day, []) %>
+                  <% day_slots = @bookable_slots_by_date.fetch(day, []) %>
+                      <td class="appointments-calendar__day <%= day.month == @month.month ? 'bg-white' : 'bg-light-subtle text-muted' %>">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <span class="fw-semibold"><%= day.day %></span>
+                          <% if appointments.any? || day_slots.any? %>
+                            <span class="badge rounded-pill text-bg-info"><%= appointments.count %></span>
+                          <% end %>
+                        </div>
+
+                        <% unless current_user.doctor? %>
+                          <div class="mb-2">
+                            <% if day_slots.any? %>
+                              <button
+                                type="button"
+                                class="btn btn-sm btn-outline-success w-100"
+                                data-action="click->booking-modal#openForDate"
+                                data-date="<%= day.iso8601 %>">
+                                Nova consulta
+                              </button>
+                            <% else %>
+                              <button type="button" class="btn btn-sm btn-outline-secondary w-100" disabled>
+                                Sem hor&aacute;rios livres
+                              </button>
+                            <% end %>
+                          </div>
+                        <% end %>
+
+                        <% if appointments.any? %>
+                          <div class="appointments-calendar__events">
+                            <% appointments.each do |appointment| %>
+                              <button
+                                type="button"
+                                class="card border-success-subtle bg-success-subtle appointments-calendar__event appointments-calendar__event-button text-start"
+                                data-action="click->appointment-selection#select"
+                                data-appointment-id="<%= appointment.id %>"
+                                data-appointment-date="<%= l(appointment.date) %>"
+                                data-appointment-date-iso="<%= appointment.date.iso8601 %>"
+                                data-appointment-time="<%= appointment.time.present? ? appointment.time.strftime('%H:%M') : 'Horário não informado' %>"
+                                data-appointment-patient="<%= appointment.user&.email || 'Não informado' %>"
+                                data-appointment-doctor="<%= appointment.doctor&.email || 'Não informado' %>"
+                                data-appointment-show-url="<%= appointment_path(appointment) %>"
+                                data-appointment-edit-url="<%= edit_appointment_path(appointment) %>"
+                                data-appointment-delete-url="<%= appointment_path(appointment) %>"
+                                data-appointment-slot-id="<%= appointment.doctor_availability_id %>"
+                                data-appointment-slot-doctor-id="<%= appointment.doctor_id %>"
+                                data-appointment-slot-doctor-email="<%= appointment.doctor&.email || 'Não informado' %>"
+                                data-appointment-slot-date="<%= appointment.date.iso8601 %>"
+                                data-appointment-slot-date-label="<%= l(appointment.date) %>"
+                                data-appointment-slot-time="<%= appointment.time.present? ? appointment.time.strftime('%H:%M') : 'Horário não informado' %>"
+                                data-appointment-anamnesis="<%= json_escape(appointment.anamnesis_answers.to_json) %>"
+                                data-appointment-can-manage="<%= current_user.admin? || appointment.user == current_user || appointment.doctor == current_user %>">
+                                <div class="card-body p-2">
+                                  <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="fw-semibold">
+                                      <%= appointment.time.present? ? appointment.time.strftime("%H:%M") : "Hor&aacute;rio n&atilde;o informado" %>
+                                    </div>
+                                    <span class="badge text-bg-success">Confirmada</span>
+                                  </div>
+                                  <div class="small">
+                                    Paciente: <%= appointment.user&.email || "N&atilde;o informado" %>
+                                  </div>
+                                  <div class="small">
+                                    M&eacute;dico: <%= appointment.doctor&.email || "N&atilde;o informado" %>
+                                  </div>
+                                </div>
+                              </button>
+                            <% end %>
+                          </div>
+                        <% else %>
+                          <p class="small text-muted mb-0">Nenhuma consulta.</p>
+                        <% end %>
+                      </td>
+                    <% end %>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <h2 class="h5 mb-1">Consulta selecionada</h2>
+        <p class="text-muted small mb-3">Clique em uma consulta no calendário para ver ações fora da grade.</p>
+
+        <div data-appointment-selection-target="emptyState">
+          <p class="text-muted small mb-0">Nenhuma consulta selecionada.</p>
+        </div>
+
+        <div class="d-none" data-appointment-selection-target="details">
+          <div class="card border-0 bg-light">
+            <div class="card-body p-3">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div class="fw-semibold" data-appointment-selection-target="time"></div>
+                <span class="badge text-bg-success">Confirmada</span>
+              </div>
+              <div class="small mb-1">
+                Data: <span data-appointment-selection-target="date"></span>
+              </div>
+              <div class="small mb-1">
+                Paciente: <span data-appointment-selection-target="patient"></span>
+              </div>
+              <div class="small mb-3">
+                M&eacute;dico: <span data-appointment-selection-target="doctor"></span>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary d-none" data-appointment-selection-target="showButton" data-action="click->appointment-selection#openShowModal">Visualizar</button>
+                <button type="button" class="btn btn-sm btn-success d-none" data-appointment-selection-target="anamnesisButton" data-action="click->appointment-selection#openAnamnesisModal">Ver anamnese</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-appointment-selection-target="editButton" data-action="click->appointment-selection#openEditModal">Editar</button>
+                <button type="button" class="btn btn-sm btn-outline-danger d-none" data-appointment-selection-target="deleteButton" data-action="click->appointment-selection#openDeleteModal">Excluir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if current_user.doctor? %>
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h2 class="h5 mb-1">Minha disponibilidade</h2>
+              <p class="text-muted small mb-0">Mostrando apenas os hor&aacute;rios do m&ecirc;s selecionado.</p>
+            </div>
+            <span class="badge text-bg-primary"><%= @doctor_availabilities.count %></span>
+          </div>
+
+          <% if @doctor_availabilities.any? %>
+            <div class="appointments-sidebar-list">
+              <% @doctor_availabilities.each do |slot| %>
+                <div class="card border-0 <%= slot.appointment.present? ? 'bg-success-subtle' : 'bg-light' %>">
+                  <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <div>
+                        <div class="fw-semibold"><%= l(slot.available_on) %></div>
+                        <div class="small text-muted"><%= slot.start_time.strftime("%H:%M") %></div>
+                      </div>
+                      <% if slot.appointment.present? %>
+                        <span class="badge text-bg-success">Reservado</span>
+                      <% else %>
+                        <span class="badge text-bg-secondary">Livre</span>
+                      <% end %>
+                    </div>
+
+                    <% if slot.appointment.present? %>
+                      <div class="small mt-2">Paciente: <%= slot.appointment.user.email %></div>
+                    <% else %>
+                      <div class="mt-2">
+                        <%= button_to "Remover", doctor_availability_path(slot), method: :delete, class: "btn btn-sm btn-outline-danger", form: { class: "d-inline" }, data: { turbo_confirm: "Remover este horário disponível?" } %>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted small mb-0">Voc&ecirc; ainda n&atilde;o cadastrou hor&aacute;rios para este m&ecirc;s.</p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% unless current_user.doctor? %>
+  <div class="modal fade" id="newAppointmentModal" tabindex="-1" aria-labelledby="newAppointmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="newAppointmentModalLabel">Agendar consulta</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <%= render "form", appointment: @appointment, modal_form: true %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<% if current_user.doctor? %>
+  <div class="modal fade" id="newAvailabilityModal" tabindex="-1" aria-labelledby="newAvailabilityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="newAvailabilityModalLabel">Novo hor&aacute;rio dispon&iacute;vel</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <%= render "doctor_availability_form", doctor_availability: @doctor_availability %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<div class="modal fade" id="appointmentShowModal" tabindex="-1" aria-labelledby="appointmentShowModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="appointmentShowModalLabel">Detalhes da consulta</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Data</dt>
+          <dd class="col-sm-8" data-appointment-selection-target="showModalDate"></dd>
+
+          <dt class="col-sm-4">Horário</dt>
+          <dd class="col-sm-8" data-appointment-selection-target="showModalTime"></dd>
+
+          <dt class="col-sm-4">Paciente</dt>
+          <dd class="col-sm-8" data-appointment-selection-target="showModalPatient"></dd>
+
+          <dt class="col-sm-4">Médico</dt>
+          <dd class="col-sm-8" data-appointment-selection-target="showModalDoctor"></dd>
+        </dl>
+
+        <div class="mt-3 d-none" data-appointment-selection-target="showModalAnamnesis">
+          <h3 class="h6">Anamnese</h3>
+          <div class="dashboard-list" data-appointment-selection-target="showModalAnamnesisList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="appointmentEditModal" tabindex="-1" aria-labelledby="appointmentEditModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="appointmentEditModalLabel">Editar consulta</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <form method="post" action="#" class="row g-3" data-appointment-selection-target="editForm">
+          <input type="hidden" name="_method" value="patch">
+          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+          <div class="col-12">
+            <label class="form-label">Dia selecionado</label>
+            <div class="form-control bg-light" data-appointment-selection-target="editDateLabel"></div>
+          </div>
+
+          <div class="col-12">
+            <label for="appointment_edit_doctor_select" class="form-label">Médico</label>
+            <select id="appointment_edit_doctor_select" class="form-select" data-appointment-selection-target="editDoctorSelect" data-action="change->appointment-selection#doctorChanged">
+              <option value="">Selecione um médico</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label for="appointment_edit_time_select" class="form-label">Horário</label>
+            <select id="appointment_edit_time_select" class="form-select" data-appointment-selection-target="editTimeSelect" data-action="change->appointment-selection#timeChanged">
+              <option value="">Selecione um horário</option>
+            </select>
+          </div>
+
+          <input type="hidden" name="appointment[doctor_availability_id]" value="" data-appointment-selection-target="editSlotInput">
+
+          <div class="col-12">
+            <p class="small text-muted mb-0" data-appointment-selection-target="editHelperText">Selecione o novo horário da consulta.</p>
+          </div>
+
+          <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary" data-appointment-selection-target="editSubmitButton" disabled>Salvar alteração</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="appointmentDeleteModal" tabindex="-1" aria-labelledby="appointmentDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="appointmentDeleteModalLabel">Excluir consulta</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-3">Tem certeza que deseja excluir a consulta <strong data-appointment-selection-target="deleteSummary"></strong>?</p>
+
+        <form method="post" action="#" data-appointment-selection-target="deleteForm">
+          <input type="hidden" name="_method" value="delete">
+          <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Excluir</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

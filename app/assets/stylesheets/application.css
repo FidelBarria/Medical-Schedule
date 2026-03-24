@@ -1,0 +1,435 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+
+.appointments-calendar-shell {
+  width: min(100%, calc(100vw - 2rem));
+  margin-inline: auto;
+}
+
+.appointments-calendar {
+  table-layout: fixed;
+  font-size: 0.9rem;
+}
+
+.appointments-calendar th,
+.appointments-calendar td {
+  width: 14.28%;
+}
+
+.appointments-calendar__day {
+  height: 160px;
+  vertical-align: top;
+}
+
+.appointments-calendar__events {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.appointments-calendar__event {
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.appointments-calendar__event-button {
+  width: 100%;
+  border-width: 1px;
+}
+
+.appointments-calendar__event-button--selected {
+  box-shadow: 0 0 0 2px #198754;
+}
+
+.appointments-calendar__event .small {
+  word-break: break-word;
+}
+
+.appointments-sidebar-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dashboard-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dashboard-chart-wrap {
+  position: relative;
+  height: 280px;
+}
+
+.dashboard-chart-wrap--small {
+  height: 240px;
+}
+
+.dashboard-metric-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dashboard-metric {
+  padding: 0.85rem 0.95rem;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid rgba(19, 41, 61, 0.08);
+}
+
+.dashboard-metric strong {
+  display: block;
+  font-size: 1.5rem;
+  color: #13293d;
+}
+
+.dashboard-metric span {
+  color: #607080;
+  font-size: 0.9rem;
+}
+
+.institutional-home {
+  display: grid;
+  gap: 2rem;
+}
+
+.home-hero,
+.home-section,
+.home-highlight {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.home-hero {
+  padding: 2.5rem;
+  background:
+    radial-gradient(circle at top left, rgba(255, 196, 123, 0.45), transparent 32%),
+    linear-gradient(135deg, #f8f3ea 0%, #ffffff 42%, #eef6f8 100%);
+  border: 1px solid rgba(26, 54, 54, 0.08);
+}
+
+.home-eyebrow {
+  display: inline-block;
+  margin-bottom: 0.85rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(13, 110, 253, 0.08);
+  color: #0f4c5c;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.home-hero__title,
+.home-section__title,
+.home-contact-card h2 {
+  color: #13293d;
+  line-height: 1.05;
+}
+
+.home-hero__title {
+  font-size: clamp(2.4rem, 4vw, 4.4rem);
+  margin-bottom: 1rem;
+}
+
+.home-hero__text,
+.home-section__text,
+.home-contact-card p {
+  color: #516271;
+  font-size: 1.05rem;
+}
+
+.home-hero__media {
+  position: relative;
+  min-height: 520px;
+}
+
+.home-hero__image {
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: 0 18px 45px rgba(19, 41, 61, 0.16);
+}
+
+.home-hero__image img,
+.home-highlight__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.home-hero__image--main {
+  height: 520px;
+}
+
+.home-hero__image--floating {
+  position: absolute;
+  width: 48%;
+  right: -2%;
+  bottom: 1.2rem;
+  height: 230px;
+  border: 6px solid #ffffff;
+}
+
+.home-hero__badge {
+  position: absolute;
+  left: -0.5rem;
+  bottom: 2rem;
+  width: min(280px, 75%);
+  padding: 1rem 1.1rem;
+  border-radius: 20px;
+  background: rgba(15, 76, 92, 0.92);
+  color: #ffffff;
+  box-shadow: 0 15px 38px rgba(15, 76, 92, 0.28);
+}
+
+.home-hero__badge-label {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+  text-transform: uppercase;
+}
+
+.home-hero__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+.home-stat-card,
+.home-mini-card,
+.home-feature-card,
+.home-process-card,
+.home-surface {
+  border: 1px solid rgba(19, 41, 61, 0.08);
+  background: #ffffff;
+}
+
+.home-stat-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem;
+  border-radius: 18px;
+}
+
+.home-stat-card strong {
+  color: #0f4c5c;
+  font-size: 1.35rem;
+}
+
+.home-stat-card span,
+.home-mini-card span,
+.home-feature-card p,
+.home-process-card p {
+  color: #607080;
+  font-size: 0.95rem;
+}
+
+.home-section,
+.home-highlight {
+  padding: 2rem;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcfd 100%);
+  border: 1px solid rgba(19, 41, 61, 0.08);
+}
+
+.home-section__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.home-section__title {
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  margin-bottom: 0;
+}
+
+.home-feature-card,
+.home-process-card {
+  height: 100%;
+  padding: 1.4rem;
+  border-radius: 22px;
+}
+
+.home-feature-card__icon,
+.home-process-card span {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0f4c5c, #34788c);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.home-feature-card h3,
+.home-process-card h3 {
+  font-size: 1.15rem;
+  color: #13293d;
+}
+
+.home-highlight {
+  background: linear-gradient(135deg, #0f4c5c 0%, #16324f 100%);
+}
+
+.home-highlight .home-eyebrow {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.home-highlight .home-section__title,
+.home-highlight .home-section__text,
+.home-highlight .home-check-list__item {
+  color: #ffffff;
+}
+
+.home-highlight__image {
+  min-height: 100%;
+  border-radius: 24px;
+}
+
+.home-check-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+}
+
+.home-check-list__item {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.home-check-list__item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: #ffc857;
+}
+
+.home-surface {
+  padding: 2rem;
+  border-radius: 24px;
+}
+
+.home-mini-card {
+  display: grid;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1rem;
+  border-radius: 18px;
+}
+
+.home-mini-card strong {
+  color: #13293d;
+}
+
+.home-contact-card {
+  height: 100%;
+  padding: 2rem;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #13293d 0%, #0f4c5c 100%);
+  color: #ffffff;
+  box-shadow: 0 18px 45px rgba(19, 41, 61, 0.18);
+}
+
+.home-contact-card__list {
+  display: grid;
+  gap: 0.8rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 991.98px) {
+  .appointments-calendar {
+    font-size: 0.8rem;
+  }
+
+  .appointments-calendar__day {
+    height: 135px;
+  }
+
+  .appointments-calendar__event {
+    font-size: 0.72rem;
+  }
+
+  .appointments-sidebar-list {
+    gap: 0.5rem;
+  }
+
+  .dashboard-list {
+    gap: 0.5rem;
+  }
+
+  .dashboard-chart-wrap {
+    height: 240px;
+  }
+
+  .dashboard-chart-wrap--small {
+    height: 220px;
+  }
+
+  .institutional-home {
+    gap: 1.25rem;
+  }
+
+  .home-hero,
+  .home-section,
+  .home-highlight,
+  .home-surface,
+  .home-contact-card {
+    padding: 1.4rem;
+    border-radius: 22px;
+  }
+
+  .home-hero__media {
+    min-height: auto;
+  }
+
+  .home-hero__image--main {
+    height: 340px;
+  }
+
+  .home-hero__image--floating {
+    position: relative;
+    width: 72%;
+    right: auto;
+    bottom: auto;
+    margin: -3rem 0 0 auto;
+    height: 180px;
+  }
+
+  .home-hero__badge {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .home-hero__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .home-section__header {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.75rem;
+  }
+}

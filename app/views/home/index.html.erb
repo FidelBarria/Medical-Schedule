@@ -1,0 +1,259 @@
+<% if @auth_modal.present? %>
+  <div data-controller="modal" data-modal-id-value="<%= @auth_modal %>"></div>
+<% end %>
+
+<div class="institutional-home">
+  <section class="home-hero">
+    <div class="row align-items-center g-4">
+      <div class="col-xl-6">
+        <div class="home-eyebrow">Clínica e Hospital</div>
+        <h1 class="home-hero__title">Saúde com acolhimento, tecnologia e confiança em cada etapa do cuidado.</h1>
+        <p class="home-hero__text">
+          Atendimento humanizado, equipe multidisciplinar, agendamento inteligente e estrutura moderna para consultas,
+          acompanhamento preventivo e suporte ao paciente em todos os momentos.
+        </p>
+
+          <div class="d-flex flex-wrap gap-2">
+            <% if user_signed_in? %>
+              <%= link_to "Ir para dashboard", dashboard_path, class: "btn btn-dark btn-lg" %>
+              <%= link_to "Ver agenda", appointments_path, class: "btn btn-outline-dark btn-lg" %>
+            <% else %>
+              <%= link_to "Agendar atendimento", root_path(auth_modal: "signupModal"), class: "btn btn-dark btn-lg" %>
+              <%= link_to "Entrar no portal", root_path(auth_modal: "loginModal"), class: "btn btn-outline-dark btn-lg" %>
+            <% end %>
+          </div>
+
+        <div class="home-hero__stats">
+          <div class="home-stat-card">
+            <strong>24h</strong>
+            <span>atendimento hospitalar e suporte</span>
+          </div>
+          <div class="home-stat-card">
+            <strong>+20</strong>
+            <span>especialidades integradas</span>
+          </div>
+          <div class="home-stat-card">
+            <strong>Equipe</strong>
+            <span>médicos, enfermagem e gestão conectados</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-6">
+        <div class="home-hero__media">
+          <div class="home-hero__image home-hero__image--main">
+            <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80" alt="Equipe médica em atendimento" />
+          </div>
+          <div class="home-hero__image home-hero__image--floating">
+            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=80" alt="Paciente recebendo atendimento em clínica moderna" />
+          </div>
+          <div class="home-hero__badge">
+            <span class="home-hero__badge-label">Portal integrado</span>
+            <strong>Pacientes, médicos e gestão no mesmo fluxo</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-section__header">
+      <div>
+        <div class="home-eyebrow">Especialidades</div>
+        <h2 class="home-section__title">Atendimento completo para clínica, hospital e acompanhamento contínuo.</h2>
+      </div>
+      <p class="home-section__text">
+        Uma estrutura preparada para prevenção, diagnóstico, consultas recorrentes e integração entre profissionais.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-xl-3">
+        <article class="home-feature-card">
+          <div class="home-feature-card__icon">01</div>
+          <h3>Clínica geral</h3>
+          <p>Acompanhamento inicial, prevenção e encaminhamento coordenado para especialidades.</p>
+        </article>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <article class="home-feature-card">
+          <div class="home-feature-card__icon">02</div>
+          <h3>Cardiologia</h3>
+          <p>Monitoramento contínuo com cuidado preventivo e retorno programado com facilidade.</p>
+        </article>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <article class="home-feature-card">
+          <div class="home-feature-card__icon">03</div>
+          <h3>Pediatria</h3>
+          <p>Atendimento acolhedor para crianças e famílias com histórico acessível à equipe.</p>
+        </article>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <article class="home-feature-card">
+          <div class="home-feature-card__icon">04</div>
+          <h3>Exames e retorno</h3>
+          <p>Fluxo mais ágil entre disponibilidade médica, agenda e confirmação das consultas.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-highlight">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-5">
+        <img
+          class="home-highlight__image"
+          src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1200&q=80"
+          alt="Profissional de saúde organizando o atendimento"
+        />
+      </div>
+      <div class="col-lg-7">
+        <div class="home-eyebrow">Diferenciais</div>
+        <h2 class="home-section__title">Um cuidado que combina proximidade humana com uma operação mais organizada.</h2>
+        <div class="home-check-list">
+          <div class="home-check-list__item">Agendamento com horários realmente disponíveis, evitando conflitos.</div>
+          <div class="home-check-list__item">Visão clara para médicos gerenciarem dias e horas de atendimento.</div>
+          <div class="home-check-list__item">Painel dedicado por perfil para paciente, médico e administração.</div>
+          <div class="home-check-list__item">Experiência simples para acompanhar próximas e últimas consultas.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-section__header">
+      <div>
+        <div class="home-eyebrow">Como funciona</div>
+        <h2 class="home-section__title">Uma jornada pensada para facilitar o atendimento desde o primeiro acesso.</h2>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <article class="home-process-card">
+          <span>1</span>
+          <h3>Cadastre-se</h3>
+          <p>Pacientes acessam o portal e encontram um fluxo claro para login, dashboard e agenda.</p>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="home-process-card">
+          <span>2</span>
+          <h3>Escolha médico e horário</h3>
+          <p>O sistema mostra apenas horários abertos para o dia selecionado, com confirmação imediata.</p>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="home-process-card">
+          <span>3</span>
+          <h3>Acompanhe tudo no portal</h3>
+          <p>Próximas consultas, histórico recente e gestão operacional ficam disponíveis em um só ambiente.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="home-surface">
+          <div class="home-eyebrow">Estrutura</div>
+          <h2 class="home-section__title">Ambiente preparado para receber pacientes com conforto, segurança e eficiência.</h2>
+          <p class="home-section__text mb-4">
+            Nossa proposta institucional combina cuidado clínico, experiência digital e uma comunicação mais fluida entre as equipes.
+          </p>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="home-mini-card">
+                <strong>Recepção organizada</strong>
+                <span>Fluxo de entrada mais leve e acolhedor.</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="home-mini-card">
+                <strong>Equipe integrada</strong>
+                <span>Melhor continuidade entre agenda e atendimento.</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="home-mini-card">
+                <strong>Portal moderno</strong>
+                <span>Mais autonomia para paciente e médico.</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="home-mini-card">
+                <strong>Gestão central</strong>
+                <span>Controle de usuários, consultas e disponibilidade.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="home-contact-card">
+          <div class="home-eyebrow">Contato</div>
+          <h2>Pronto para atender sua clínica ou hospital com mais organização.</h2>
+          <p>Agende uma visita, conheça a estrutura e veja como o portal pode apoiar seu atendimento diário.</p>
+
+          <div class="home-contact-card__list">
+            <div><strong>Telefone:</strong> (11) 4000-1234</div>
+            <div><strong>WhatsApp:</strong> (11) 98888-0000</div>
+            <div><strong>Endereço:</strong> Av. Central da Saúde, 250 - Centro</div>
+            <div><strong>Atendimento:</strong> Segunda a domingo, 24 horas</div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <% if user_signed_in? %>
+              <%= link_to "Abrir dashboard", dashboard_path, class: "btn btn-light" %>
+            <% else %>
+              <%= link_to "Entrar no portal", root_path(auth_modal: "loginModal"), class: "btn btn-light" %>
+              <%= link_to "Criar conta", root_path(auth_modal: "signupModal"), class: "btn btn-outline-light" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<% unless user_signed_in? %>
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="loginModalLabel">Entrar no portal</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <%= render "login_form" %>
+          <p class="small text-muted mt-3 mb-0">
+            Ainda não tem conta?
+            <%= link_to "Criar cadastro", root_path(auth_modal: "signupModal"), class: "link-dark" %>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="signupModal" tabindex="-1" aria-labelledby="signupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="signupModalLabel">Criar conta</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <%= render "signup_form" %>
+          <p class="small text-muted mt-3 mb-0">
+            Já possui conta?
+            <%= link_to "Fazer login", root_path(auth_modal: "loginModal"), class: "link-dark" %>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

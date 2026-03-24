@@ -1,0 +1,61 @@
+<% modal_form = local_assigns.fetch(:modal_form, false) %>
+
+<%= form_with(model: appointment, class: "row g-3", data: { booking_modal_target: "form" }) do |form| %>
+  <% if appointment.errors.any? %>
+    <div class="col-12">
+      <div class="alert alert-danger mb-0">
+        <strong>Não foi possível salvar a consulta.</strong>
+        <ul class="mb-0 mt-2">
+          <% appointment.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="col-12">
+    <label class="form-label">Dia selecionado</label>
+    <div class="form-control bg-light" data-booking-modal-target="dateLabel">Selecione um dia no calendário.</div>
+  </div>
+
+  <div class="col-12">
+    <label for="appointment_doctor_select" class="form-label">Médico</label>
+    <select id="appointment_doctor_select" class="form-select" data-booking-modal-target="doctorSelect" data-action="change->booking-modal#doctorChanged">
+      <option value="">Selecione um médico</option>
+    </select>
+  </div>
+
+  <div class="col-12">
+    <label for="appointment_time_select" class="form-label">Horário</label>
+    <select id="appointment_time_select" class="form-select" data-booking-modal-target="timeSelect" data-action="change->booking-modal#timeChanged" disabled>
+      <option value="">Selecione um horário</option>
+    </select>
+  </div>
+
+  <%= form.hidden_field :doctor_availability_id, data: { booking_modal_target: "slotInput" } %>
+
+  <div class="col-12 d-none" data-booking-modal-target="anamnesisSection">
+    <div class="card border-0 bg-light">
+      <div class="card-body p-3">
+        <h3 class="h6 mb-2" data-booking-modal-target="anamnesisTitle">Anamnese</h3>
+        <div class="row g-3" data-booking-modal-target="anamnesisFields"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <p class="small text-muted mb-0" data-booking-modal-target="helperText">
+      Primeiro escolha um médico com horários livres para o dia selecionado. Depois escolha o horário e confirme.
+    </p>
+  </div>
+
+  <div class="col-12 d-flex gap-2">
+    <%= form.submit appointment.persisted? ? "Salvar alteração" : "Confirmar consulta", class: "btn btn-primary", data: { booking_modal_target: "submitButton" }, disabled: true %>
+    <% if modal_form %>
+      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+    <% else %>
+      <%= link_to "Cancelar", appointment.persisted? ? appointment_path(appointment) : appointments_path, class: "btn btn-outline-secondary" %>
+    <% end %>
+  </div>
+<% end %>

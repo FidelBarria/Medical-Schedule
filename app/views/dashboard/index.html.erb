@@ -1,0 +1,437 @@
+<% if current_user.patient? %>
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Dashboard do Paciente</h1>
+      <p class="text-muted mb-0">Acompanhe suas próximas consultas e reveja os atendimentos mais recentes.</p>
+    </div>
+    <%= link_to "Abrir agenda", appointments_path, class: "btn btn-primary" %>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Próximas consultas</h2>
+            <span class="badge text-bg-primary"><%= @upcoming_appointments.count %></span>
+          </div>
+
+          <% if @upcoming_appointments.any? %>
+            <div class="dashboard-list">
+              <% @upcoming_appointments.each do |appointment| %>
+                <div class="card border-0 bg-light">
+                  <div class="card-body p-3">
+                    <div class="fw-semibold"><%= l(appointment.date) %> às <%= appointment.time.strftime("%H:%M") %></div>
+                    <div class="small text-muted">Médico: <%= appointment.doctor&.email || "Não informado" %></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted small mb-0">Você não tem consultas futuras agendadas no momento.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Consultas passadas recentes</h2>
+            <span class="badge text-bg-secondary"><%= @recent_past_appointments.count %></span>
+          </div>
+
+          <% if @recent_past_appointments.any? %>
+            <div class="dashboard-list">
+              <% @recent_past_appointments.each do |appointment| %>
+                <div class="card border-0 bg-light">
+                  <div class="card-body p-3">
+                    <div class="fw-semibold"><%= l(appointment.date) %></div>
+                    <div class="small text-muted"><%= appointment.time.strftime("%H:%M") %> com <%= appointment.doctor&.email || "Não informado" %></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted small mb-0">Nenhuma consulta passada recente encontrada.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<% if current_user.doctor? %>
+  <% content_for :head do %>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <% end %>
+
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Dashboard do Médico</h1>
+      <p class="text-muted mb-0">Veja suas consultas marcadas e cadastre rapidamente novos horários disponíveis.</p>
+    </div>
+    <%= link_to "Abrir agenda", appointments_path, class: "btn btn-primary" %>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-xl-7">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Consultas nos próximos 7 dias</h2>
+            <span class="badge text-bg-primary">Visão semanal</span>
+          </div>
+          <div class="dashboard-chart-wrap">
+            <canvas
+              id="doctorAppointmentsChart"
+              data-labels="<%= json_escape(@doctor_chart_days.to_json) %>"
+              data-values="<%= json_escape(@doctor_chart_appointments.to_json) %>"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Disponibilidade</h2>
+            <span class="badge text-bg-success">Livre x reservado</span>
+          </div>
+          <div class="dashboard-chart-wrap dashboard-chart-wrap--small">
+            <canvas
+              id="doctorAvailabilityChart"
+              data-values="<%= json_escape([@open_availabilities.count, @reserved_availabilities.count].to_json) %>"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-2">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h2 class="h6 text-muted mb-3">Resumo rápido</h2>
+          <div class="dashboard-metric-list">
+            <div class="dashboard-metric">
+              <strong><%= @today_appointments.count %></strong>
+              <span>Hoje</span>
+            </div>
+            <div class="dashboard-metric">
+              <strong><%= @upcoming_appointments.count %></strong>
+              <span>Próximas</span>
+            </div>
+            <div class="dashboard-metric">
+              <strong><%= @open_availabilities.count %></strong>
+              <span>Livres</span>
+            </div>
+            <div class="dashboard-metric">
+              <strong><%= @reserved_availabilities.count %></strong>
+              <span>Reservados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-xl-7">
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Consultas de hoje</h2>
+            <span class="badge text-bg-primary"><%= @today_appointments.count %></span>
+          </div>
+
+          <% if @today_appointments.any? %>
+            <div class="dashboard-list">
+              <% @today_appointments.each do |appointment| %>
+                <div class="card border-0 bg-light">
+                  <div class="card-body p-3">
+                    <div class="fw-semibold"><%= appointment.time.strftime("%H:%M") %> - <%= appointment.user.email %></div>
+                    <div class="small text-muted">Consulta confirmada para <%= l(appointment.date) %></div>
+                    <% if appointment.anamnesis_answers.present? && appointment.anamnesis_answers.values.any?(&:present?) %>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success mt-2"
+                        data-bs-toggle="modal"
+                        data-bs-target="#doctorAnamnesisModal-<%= appointment.id %>">
+                        Ver anamnese
+                      </button>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted small mb-0">Nenhuma consulta marcada para hoje.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Próximas consultas</h2>
+            <span class="badge text-bg-secondary"><%= @upcoming_appointments.count %></span>
+          </div>
+
+          <% if @upcoming_appointments.any? %>
+            <div class="dashboard-list">
+              <% @upcoming_appointments.each do |appointment| %>
+                <div class="card border-0 bg-light">
+                  <div class="card-body p-3">
+                    <div class="fw-semibold"><%= l(appointment.date) %> às <%= appointment.time.strftime("%H:%M") %></div>
+                    <div class="small text-muted">Paciente: <%= appointment.user.email %></div>
+                    <% if appointment.anamnesis_answers.present? && appointment.anamnesis_answers.values.any?(&:present?) %>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success mt-2"
+                        data-bs-toggle="modal"
+                        data-bs-target="#doctorAnamnesisModal-<%= appointment.id %>">
+                        Ver anamnese
+                      </button>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted small mb-0">Nenhuma próxima consulta agendada.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-5">
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Formulário de anamnese</h2>
+          <p class="text-muted small">Essas perguntas aparecerão para o paciente no momento em que ele marcar a consulta.</p>
+
+          <%= form_with(model: @anamnesis_template,
+                        url: @anamnesis_template.persisted? ? anamnesis_template_path : anamnesis_template_path,
+                        method: @anamnesis_template.persisted? ? :patch : :post,
+                        class: "row g-3") do |form| %>
+            <div class="col-12">
+              <%= form.label :title, "Título do formulário", class: "form-label" %>
+              <%= form.text_field :title, class: "form-control" %>
+            </div>
+
+            <div class="col-12">
+              <%= form.label :questions_text, "Perguntas", class: "form-label" %>
+              <%= form.text_area :questions_text, value: @anamnesis_template.questions_text, rows: 6, class: "form-control" %>
+              <div class="form-text">Escreva uma pergunta por linha. Ex.: sintomas atuais, alergias, medicamentos em uso, cirurgias prévias.</div>
+            </div>
+
+            <div class="col-12">
+              <%= form.submit "Salvar anamnese", class: "btn btn-outline-dark" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Cadastrar disponibilidade</h2>
+          <%= form_with(model: @doctor_availability, url: doctor_availabilities_path, class: "row g-3") do |form| %>
+            <div class="col-md-6">
+              <%= form.label :available_on, "Dia", class: "form-label" %>
+              <%= form.date_field :available_on, class: "form-control" %>
+            </div>
+
+            <div class="col-md-6">
+              <%= form.label :start_time, "Horário", class: "form-label" %>
+              <%= form.time_field :start_time, class: "form-control" %>
+            </div>
+
+            <div class="col-12">
+              <%= form.submit "Salvar disponibilidade", class: "btn btn-primary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Horários livres</h2>
+            <span class="badge text-bg-success"><%= @open_availabilities.count %></span>
+          </div>
+
+          <% if @open_availabilities.any? %>
+            <div class="dashboard-list">
+              <% @open_availabilities.each do |slot| %>
+                <div class="card border-0 bg-light">
+                  <div class="card-body p-3">
+                    <div class="fw-semibold"><%= l(slot.available_on) %> às <%= slot.start_time.strftime("%H:%M") %></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted small mb-0">Nenhum horário livre cadastrado no momento.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Horários já reservados</h2>
+            <span class="badge text-bg-secondary"><%= @reserved_availabilities.count %></span>
+          </div>
+
+          <% if @reserved_availabilities.any? %>
+            <div class="dashboard-list">
+              <% @reserved_availabilities.each do |slot| %>
+                <div class="card border-0 bg-light">
+                  <div class="card-body p-3">
+                    <div class="fw-semibold"><%= l(slot.available_on) %> às <%= slot.start_time.strftime("%H:%M") %></div>
+                    <div class="small text-muted">Paciente: <%= slot.appointment.user.email %></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted small mb-0">Ainda não há horários reservados nessa lista rápida.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const appointmentsCanvas = document.getElementById("doctorAppointmentsChart");
+      const availabilityCanvas = document.getElementById("doctorAvailabilityChart");
+      if (!appointmentsCanvas || !availabilityCanvas || typeof Chart === "undefined") return;
+
+      const appointmentsLabels = JSON.parse(appointmentsCanvas.dataset.labels);
+      const appointmentsValues = JSON.parse(appointmentsCanvas.dataset.values);
+      const availabilityValues = JSON.parse(availabilityCanvas.dataset.values);
+
+      new Chart(appointmentsCanvas, {
+        type: "bar",
+        data: {
+          labels: appointmentsLabels,
+          datasets: [{
+            label: "Consultas",
+            data: appointmentsValues,
+            borderRadius: 10,
+            backgroundColor: "#0f4c5c"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 }
+            }
+          }
+        }
+      });
+
+      new Chart(availabilityCanvas, {
+        type: "doughnut",
+        data: {
+          labels: ["Horários livres", "Horários reservados"],
+          datasets: [{
+            data: availabilityValues,
+            backgroundColor: ["#198754", "#16324f"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom"
+            }
+          }
+        }
+      });
+    })();
+  </script>
+
+  <% (@today_appointments + @upcoming_appointments).uniq.each do |appointment| %>
+    <% next unless appointment.anamnesis_answers.present? && appointment.anamnesis_answers.values.any?(&:present?) %>
+    <div class="modal fade" id="doctorAnamnesisModal-<%= appointment.id %>" tabindex="-1" aria-labelledby="doctorAnamnesisModalLabel-<%= appointment.id %>" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="doctorAnamnesisModalLabel-<%= appointment.id %>">Anamnese do paciente</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <div class="modal-body">
+            <p class="small text-muted">Consulta de <%= appointment.user.email %> em <%= l(appointment.date) %> às <%= appointment.time.strftime("%H:%M") %>.</p>
+            <div class="dashboard-list">
+              <% appointment.anamnesis_answers.each do |question, answer| %>
+                <% next if answer.blank? %>
+                <div class="card border-0 bg-light">
+                  <div class="card-body p-3">
+                    <div class="fw-semibold mb-1"><%= question %></div>
+                    <div class="small text-muted"><%= answer %></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
+<% if current_user.admin? %>
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Dashboard Administrativo</h1>
+      <p class="text-muted mb-0">Resumo rápido da operação para acompanhar usuários e consultas.</p>
+    </div>
+    <%= link_to "Gerenciar usuários", users_path, class: "btn btn-primary" %>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Usuários</div>
+          <div class="display-6"><%= @users_count %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Pacientes</div>
+          <div class="display-6"><%= @patients_count %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Médicos</div>
+          <div class="display-6"><%= @doctors_count %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Consultas</div>
+          <div class="display-6"><%= @appointments_count %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,32 @@
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+      <div>
+        <h1 class="h3 mb-1">Detalhes da consulta</h1>
+        <p class="text-muted mb-0">Confira as informações do agendamento.</p>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= link_to "Editar", edit_appointment_path(@appointment), class: "btn btn-outline-secondary" %>
+        <%= link_to "Voltar", appointments_path(month: @appointment.date&.strftime("%Y-%m")), class: "btn btn-primary" %>
+      </div>
+    </div>
+
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Data</dt>
+      <dd class="col-sm-9"><%= @appointment.date.present? ? l(@appointment.date) : "Não informada" %></dd>
+
+      <dt class="col-sm-3">Horário</dt>
+      <dd class="col-sm-9"><%= @appointment.time.present? ? @appointment.time.strftime("%H:%M") : "Não informado" %></dd>
+
+      <dt class="col-sm-3">Paciente</dt>
+      <dd class="col-sm-9"><%= @appointment.user&.email || "Não informado" %></dd>
+
+      <dt class="col-sm-3">Médico</dt>
+      <dd class="col-sm-9"><%= @appointment.doctor&.email || "Não informado" %></dd>
+
+      <dt class="col-sm-3">Status</dt>
+      <dd class="col-sm-9"><%= @appointment.status.presence || "Não informado" %></dd>
+    </dl>
+  </div>
+</div>
